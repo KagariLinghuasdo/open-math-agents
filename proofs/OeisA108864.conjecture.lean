@@ -3,7 +3,7 @@ import Mathlib.Tactic.NormNum.Prime
 
 /-! Shorter disproof of `OeisA108864.conjecture` via 815634435. -/
 
-open OeisA108864 ArithmeticFunction
+open OeisA108864 ArithmeticFunction Finset
 
 private lemma gsub (n r : ℕ) (ds : List ℕ) (h : (ds.filter fun d => decide (d ∣ n)).sum ≤ r) :
     ds.foldl (fun m d => if d ∣ n ∧ d ≤ m then m - d else m) r =
@@ -44,16 +44,12 @@ theorem OMA.disproof : ¬ (type_of% @OeisA108864.conjecture) := by
     rw [sigma_one_apply, Nat.sum_divisors_eq_sum_properDivisors_add_self] at hσ
     omega
   have hn : A n := ⟨by decide, by rw [pdef _ (by omega) (by omega), hs]; decide⟩
-  let S : Finset ℕ :=
-    {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 18, 20, 21, 22, 24,
-      26, 28, 30, 32, 40, 42, 44, 50, 52, 60, 64, 68, 72, 110, 120, 126, 128, 130,
-      136, 144, 150, 152, 180, 184, 204, 228, 256, 315, 462, 496, 512, 528, 592,
-      656, 750, 884, 1012, 1024, 1155}
+  let S : Finset ℕ := range 257 ∪ {315, 462, 496, 512, 528, 592, 656, 750, 884, 1012, 1024, 1155}
   have hc : 58 < Nat.count A n := by
     rw [Nat.count_eq_card_filter_range]
-    apply lt_of_lt_of_le (b := S.card) (by decide)
-    apply Finset.card_le_card
-    simpa [Finset.subset_iff] using (show ∀ d ∈ S, d < n ∧ A d by decide +kernel)
+    apply lt_of_lt_of_le (show 58 < (S.filter A).card by decide +kernel)
+    apply card_le_card (filter_subset_filter _ ?_)
+    simpa [subset_iff] using (show ∀ d ∈ S, d < n by decide)
   have he := hall _ hc
   rw [a, Nat.nth_count hn] at he
   exact (by decide : ¬Even n) he
