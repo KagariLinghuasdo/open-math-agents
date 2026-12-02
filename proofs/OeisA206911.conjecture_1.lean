@@ -41,13 +41,10 @@ theorem OMA.solution : type_of% @OeisA206911.conjecture_1 := by
     have step : E (n + 1) = E n * exp ((n + 1 : ℝ)⁻¹) := by
       simp [E, harmonic_succ, exp_add]
     nlinarith only [h, step]
-  have fl : ⌊E n - 1⌋ + 1 ≤ ⌊E (n + 1) - 1⌋ :=
-    Int.le_floor.mpr (by push_cast; linarith [Int.floor_le (E n - 1)])
-  have fu : ⌊E (n + 1) - 1⌋ ≤ ⌊E n - 1⌋ + 2 :=
-    Int.floor_le_iff.mpr (by push_cast; linarith [Int.lt_floor_add_one (E n - 1)])
-  have fn (k : ℕ) : 0 ≤ ⌊E k - 1⌋ :=
-    Int.floor_nonneg.mpr (by linarith [low k, Nat.cast_nonneg (α := ℝ) k])
-  dsimp only [E] at fl fu fn
-  unfold diff a; push_cast
-  rw [Int.toNat_of_nonneg (fn (n + 1)), Int.toNat_of_nonneg (fn n)]
+  have hpos : 1 ≤ ⌊E n⌋ := Int.le_floor.mpr (by push_cast; linarith [low n])
+  have fl := Int.floor_mono hlo
+  have fu := Int.floor_mono hhi
+  simp only [Int.floor_add_one, Int.floor_add_ofNat] at fl fu
+  dsimp only [E] at hpos fl fu
+  simp only [diff, a, Int.floor_sub_one]
   omega
